@@ -75,3 +75,9 @@
 .settings-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:20px}
 .settings-saved{font-size:11px;color:#15835a;font-weight:700}
 @media(max-width:600px){.settings-grid{grid-template-columns:1fr}.scanner-modal{padding:16px}.scan-input .camera-scan-button,.scan-input .manual-add-button{flex:1 1 auto}}
+
+/* Barcode scanner: wider preview and clear aiming area for retail EAN/UPC labels. */
+#quickpos-camera-reader { width: 100%; }
+#quickpos-camera-reader video { width: 100% !important; height: auto !important; object-fit: cover !important; }
+#quickpos-camera-reader__scan_region { min-height: 220px; }
+#quickpos-camera-reader__dashboard { padding-top: 10px; }
