@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import html2pdf from 'html2pdf.js'
-import { Html5Qrcode } from 'html5-qrcode'
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode'
 import { LayoutDashboard, ShoppingCart, Package, Boxes, ReceiptText, ChartNoAxesCombined, Settings, Search, ScanBarcode, Plus, Minus, Trash2, Download, Menu, Bell, ChevronDown, ArrowUpRight, Wallet, ShoppingBag, AlertTriangle, X } from 'lucide-react'
 
 type Product = { id: number; barcode: string; name: string; category: string; price: number; costPrice: number; stock: number; discountType: 'percent' | 'fixed' | 'none'; discountValue: number; discountStart?: string; discountEnd?: string }
@@ -51,14 +51,47 @@ export default function App() {
     setScannerError('')
     const startScanner = async () => {
       try {
-        reader = new Html5Qrcode('quickpos-camera-reader')
-        await reader.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 160 }, aspectRatio: 1.6 }, async (decodedText) => {
-          if (cancelled) return
-          setBarcode(decodedText)
-          setScannerOpen(false)
-          try { await reader?.stop() } catch { /* camera may already be stopped */ }
-          scanCode(decodedText)
-        }, () => {})
+        reader = new Html5Qrcode('quickpos-camera-reader', {
+          formatsToSupport: [
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_39,
+          ],
+          verbose: false,
+        })
+        await reader.start(
+          { facingMode: 'environment' },
+          {
+            fps: 15,
+            qrbox: (viewWidth, viewHeight) => {
+              const width = Math.min(Math.floor(viewWidth * 0.92), 420)
+              const height = Math.min(Math.floor(viewHeight * 0.42), 220)
+              return { width, height }
+            },
+            aspectRatio: 1.777,
+            disableFlip: true,
+          },
+          async (decodedText) => {
+            if (cancelled) return
+            setBarcode(decodedText.trim())
+            setScannerOpen(false)
+            try { await reader?.stop() } catch { /* camera may already be stopped */ }
+            scanCode(decodedText)
+          },
+          () => {},
+        )
+        // Ask supported mobile browsers to keep the rear camera focused continuously.
+        // Some browsers/devices do not expose focus controls; scanning still works without them.
+        try {
+          await reader.applyVideoConstraints({
+            advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet],
+          })
+        } catch {
+          // Continuous autofocus is not supported by every camera/browser.
+        }
       } catch (error) {
         setScannerError(error instanceof Error ? error.message : 'Could not start camera. Please allow camera access and try again.')
       }
