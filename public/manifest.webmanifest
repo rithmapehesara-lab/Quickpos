@@ -1,0 +1,18 @@
+{
+  "name": "QuickPOS - අලුත් කඩේ",
+  "short_name": "QuickPOS",
+  "description": "Offline-ready supermarket point of sale",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/quickpos-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

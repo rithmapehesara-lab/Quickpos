@@ -1,0 +1,20 @@
+QuickPOS update
+
+Included:
+- Camera barcode scanning using html5-qrcode (rear camera preferred).
+- Separate manual barcode entry + Add manually button.
+- New Sale layout now shows product catalogue first and current bill below.
+- Dedicated Settings page: shop name, contact number, low-stock threshold, LKR currency display.
+- Invoice shop name and contact are read from Settings.
+- GitHub Pages workflow at .github/workflows/deploy.yml.
+- Vite base path set to /QuickPOS/ for the repository https://github.com/rithmapehesara-lab/QuickPOS.
+
+After replacing your project files:
+1. Run: npm install
+2. Run: npm run build
+3. Commit and push all changes to GitHub main branch.
+4. In GitHub repository Settings > Pages, set Source to GitHub Actions.
+5. Open Actions and wait for the Deploy QuickPOS workflow to complete.
+
+Camera access requires HTTPS (GitHub Pages provides HTTPS) and browser camera permission.
+This app still stores data locally in each browser/device. Supabase cloud sync is not included.
